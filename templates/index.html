@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fatura Oluşturucu</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; margin: 0; background-color: #f4f4f9; padding-top: 50px; }
+        .main-container { display: flex; flex-direction: row; gap: 30px; }
+        .form-container, .pdf-list-container { background-color: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); text-align: center; width: 350px; }
+        h1 { color: #333; margin-bottom: 20px; }
+        form div { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: #555; font-weight: bold; }
+        select, button { width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; font-size: 16px; box-sizing: border-box; }
+        button { background-color: #007bff; color: white; border: none; cursor: pointer; transition: background-color 0.3s ease; }
+        button:hover { background-color: #0056b3; }
+        .pdf-list-container { text-align: left; }
+        .pdf-list-container h2 { color: #555; font-size: 18px; margin-bottom: 15px; }
+        .pdf-list { list-style-type: none; padding: 0; }
+        .pdf-list li {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .pdf-file-link {
+            flex-grow: 1;
+            text-decoration: none;
+            color: #007bff;
+            font-weight: bold;
+            transition: color 0.3s ease;
+            display: block;
+            padding: 5px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            border: 1px solid #eee;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+        .pdf-file-link:hover {
+            color: #0056b3;
+            background-color: #eaeaea;
+        }
+
+        .download-button {
+            background-color: #28a745; /* Yeşil renk */
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+            white-space: nowrap;
+            min-width: 80px;
+            text-align: center;
+            box-sizing: border-box;
+            border: 1px solid #218838;
+        }
+        .download-button:hover {
+            background-color: #218838; /* Koyu yeşil renk */
+        }
+
+        .clear-button {
+            background-color: #dc3545;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+            white-space: nowrap;
+        }
+        .clear-button:hover {
+            background-color: #c82333;
+        }
+
+        .pdf-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .pdf-list-header h2 {
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="form-container">
+            <h1>Fatura Oluşturucu</h1>
+            <form method="POST" action="/">
+                <div>
+                    <label for="sheet_name">Lütfen bir sayfa seçin:</label>
+                    <select id="sheet_name" name="sheet_name">
+                        {% for sheet in sheets %}
+                        <option value="{{ sheet }}">{{ sheet }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="pricelist">Lütfen fiyat listesi seçin:</label>
+                    <select id="pricelist" name="pricelist">
+                        <option value="ALL">ALL</option>
+                        <option value="ALAGOZ">ALAGOZ</option>
+                    </select>
+                </div>
+                <button type="submit">PDF Oluştur</button>
+            </form>
+        </div>
+
+        {% if pdf_files %}
+        <div class="pdf-list-container">
+            <div class="pdf-list-header">
+                <h2>Oluşturulan PDF'ler</h2>
+                <a href="{{ url_for('clear_pdfs') }}" class="clear-button">Temizle</a>
+            </div>
+            <ul class="pdf-list">
+                {% for file in pdf_files %}
+                <li>
+                    <a href="{{ url_for('download_file', filename=file) }}" target="_blank" class="pdf-file-link">
+                        {{ file }}
+                    </a>
+                    <a href="{{ url_for('download_file', filename=file) }}" target="_blank" class="download-button">
+                        İndir
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
